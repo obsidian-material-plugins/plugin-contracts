@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/obsidian-material-plugins/plugin-contracts/contracts/compatible-plugin-registry/v1/schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "registryVersion",
+    "revision",
+    "publishedOn",
+    "properties",
+    "providers"
+  ],
+  "properties": {
+    "contract": {
+      "const": "compatible-plugin-registry/v1"
+    },
+    "registryVersion": {
+      "const": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "publishedOn": {
+      "$ref": "#/$defs/date"
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "$ref": "../../property-descriptor/v1/schema.json"
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/provider"
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/capability"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$(?![\\s\\S])"
+    },
+    "https": {
+      "type": "string",
+      "pattern": "^https://(?:github\\.com|raw\\.githubusercontent\\.com|docs\\.obsidian\\.md|help\\.obsidian\\.md)/[^\\s]+$(?![\\s\\S])"
+    },
+    "verified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "reviewedOn"],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/https"
+        },
+        "reviewedOn": {
+          "$ref": "#/$defs/date"
+        }
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "host",
+        "classification",
+        "repository",
+        "implements",
+        "propertyIds",
+        "access",
+        "package",
+        "installation",
+        "verification"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/plainText"
+        },
+        "host": {
+          "enum": ["obsidian", "quartz"]
+        },
+        "classification": {
+          "enum": ["organization", "third-party"]
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*$(?![\\s\\S])"
+        },
+        "implements": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/contractReference"
+        },
+        "propertyIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../../property-descriptor/v1/schema.json#/$defs/id"
+          }
+        },
+        "access": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["read", "write"]
+          }
+        },
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "revision"],
+          "properties": {
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$(?![\\s\\S])"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$(?![\\s\\S])"
+            }
+          }
+        },
+        "installation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "id", "verification"],
+              "properties": {
+                "kind": {
+                  "const": "obsidian-community"
+                },
+                "id": {
+                  "$ref": "../../property-descriptor/v1/schema.json#/$defs/id"
+                },
+                "verification": {
+                  "$ref": "#/$defs/verified"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "source", "verification"],
+              "properties": {
+                "kind": {
+                  "const": "quartz-github"
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^github:[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*$(?![\\s\\S])"
+                },
+                "verification": {
+                  "$ref": "#/$defs/verified"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "url"],
+              "properties": {
+                "kind": {
+                  "const": "documentation"
+                },
+                "url": {
+                  "$ref": "#/$defs/https"
+                }
+              }
+            }
+          ]
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reviewedOn", "evidence", "note"],
+          "properties": {
+            "reviewedOn": {
+              "$ref": "#/$defs/date"
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/https"
+              }
+            },
+            "note": {
+              "$ref": "../../property-descriptor/v1/schema.json#/$defs/plainText"
+            }
+          }
+        },
+        "capabilityIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../../property-descriptor/v1/schema.json#/$defs/id"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "host": {
+                "const": "obsidian"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "installation": {
+                "properties": {
+                  "kind": {
+                    "enum": ["obsidian-community", "documentation"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "host": {
+                "const": "quartz"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "installation": {
+                "properties": {
+                  "kind": {
+                    "enum": ["quartz-github", "documentation"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "owner", "kind"],
+      "properties": {
+        "id": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/plainText"
+        },
+        "description": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/plainText"
+        },
+        "owner": {
+          "$ref": "../../property-descriptor/v1/schema.json#/$defs/contractReference"
+        },
+        "kind": {
+          "enum": ["per-note", "runtime"]
+        }
+      }
+    }
+  }
+}

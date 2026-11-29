@@ -6,7 +6,7 @@ const root = process.cwd();
 const catalog = JSON.parse(
   await fs.readFile(path.join(root, "catalog.json"), "utf8"),
 );
-const statuses = new Set(["active", "deprecated", "retired"]);
+const statuses = new Set(["draft", "active", "deprecated", "retired"]);
 const ids = new Set();
 
 if (catalog.catalogVersion !== 1 || !Array.isArray(catalog.contracts)) {
@@ -34,6 +34,22 @@ for (const contract of catalog.contracts) {
     versions.add(entry.version);
     if (!statuses.has(entry.status))
       throw new Error(`invalid status for ${contract.id}/v${entry.version}`);
+    const propertyKeys = new Set();
+    for (const property of entry.frontmatter ?? []) {
+      if (
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(property.key) ||
+        propertyKeys.has(property.key) ||
+        !["global", "local", "both-inherited", "both-targeted"].includes(
+          property.scope,
+        ) ||
+        !Array.isArray(property.aliases)
+      ) {
+        throw new Error(
+          `invalid frontmatter declaration for ${contract.id}/v${entry.version}`,
+        );
+      }
+      propertyKeys.add(property.key);
+    }
     for (const key of [
       "specification",
       "fixtures",

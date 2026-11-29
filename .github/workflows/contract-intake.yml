@@ -1,0 +1,42 @@
+name: Contract proposal intake
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Ready pull request number to inspect
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: contract-intake-${{ github.event.workflow_run.head_sha || github.event.inputs.pull_request }}
+  cancel-in-progress: false
+
+jobs:
+  inspect-data:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      # workflow_run executes this workflow from the trusted default branch.
+      # Never use a PR ref, a fork checkout or a downloaded CI artifact here.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install only trusted validation dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Inspect bounded proposal data and close structurally invalid ready PRs
+        run: node scripts/proposal-intake.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

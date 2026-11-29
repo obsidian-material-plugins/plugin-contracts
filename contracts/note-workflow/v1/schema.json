@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/obsidian-material-plugins/plugin-contracts/contracts/note-workflow/v1/schema.json",
+  "type": "object",
+  "properties": {
+    "template-date-format": {
+      "type": "string",
+      "minLength": 1
+    },
+    "add-date-to-new-notes": {
+      "type": "boolean"
+    },
+    "new-note-template": {
+      "type": "string",
+      "pattern": "^(?:|\\[\\[[^\\]\\r\\n]+\\]\\])$(?![\\s\\S])"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "global": {
+      "$ref": "#"
+    },
+    "local": {
+      "allOf": [
+        {
+          "$ref": "#"
+        },
+        {
+          "properties": {
+            "template-date-format": false
+          }
+        }
+      ]
+    }
+  }
+}
