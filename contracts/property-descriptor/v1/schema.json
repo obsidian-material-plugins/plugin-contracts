@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/obsidian-material-plugins/plugin-contracts/contracts/property-descriptor/v1/schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "id",
+    "key",
+    "owner",
+    "description",
+    "scope",
+    "inheritance",
+    "inheritanceRule",
+    "valueSchema",
+    "missing",
+    "invalid",
+    "empty",
+    "default",
+    "permissions",
+    "editorHint",
+    "aliases"
+  ],
+  "properties": {
+    "contract": {
+      "const": "property-descriptor/v1"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "key": {
+      "$ref": "#/$defs/id"
+    },
+    "owner": {
+      "$ref": "#/$defs/contractReference"
+    },
+    "description": {
+      "$ref": "#/$defs/plainText"
+    },
+    "scope": {
+      "enum": ["global", "local", "both-inherited", "both-targeted"]
+    },
+    "inheritance": {
+      "enum": ["none", "replace", "merge", "targeted"]
+    },
+    "inheritanceRule": {
+      "$ref": "#/$defs/plainText"
+    },
+    "valueSchema": {
+      "type": "string",
+      "pattern": "^contracts/[a-z0-9-]+/v[1-9][0-9]*/schema\\.json(?:#(?:/[^\\s]*)?)?$(?![\\s\\S])"
+    },
+    "missing": {
+      "enum": ["consumer-default", "inherit", "absent", "error"]
+    },
+    "invalid": {
+      "enum": ["consumer-default", "inherit", "ignore", "error"]
+    },
+    "empty": {
+      "enum": [
+        "consumer-default",
+        "inherit",
+        "explicit-empty",
+        "ignore",
+        "error"
+      ]
+    },
+    "default": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": {
+              "const": "value"
+            },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": ["consumer-defined", "none"]
+            }
+          }
+        }
+      ]
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readers",
+        "writers",
+        "explicitDelegation",
+        "backgroundWrites",
+        "defaultInsertion"
+      ],
+      "properties": {
+        "readers": {
+          "const": "any-compatible-plugin"
+        },
+        "writers": {
+          "const": "one-active-provider-per-host"
+        },
+        "explicitDelegation": {
+          "type": "boolean"
+        },
+        "backgroundWrites": {
+          "enum": ["forbidden", "owner-only"]
+        },
+        "defaultInsertion": {
+          "enum": ["never", "global-opt-in"]
+        }
+      }
+    },
+    "editorHint": {
+      "enum": ["text", "boolean", "number", "multiline", "read-only"]
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "scope", "mode", "conflict"],
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/id"
+          },
+          "scope": {
+            "enum": ["global", "local"]
+          },
+          "mode": {
+            "const": "read-only-migration"
+          },
+          "conflict": {
+            "const": "report"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "enum": ["global", "local"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "inheritance": {
+            "const": "none"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "both-inherited"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "inheritance": {
+            "enum": ["replace", "merge"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "both-targeted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "inheritance": {
+            "const": "targeted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "enum": ["global", "local", "both-targeted"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "missing": {
+            "not": {
+              "const": "inherit"
+            }
+          },
+          "invalid": {
+            "not": {
+              "const": "inherit"
+            }
+          },
+          "empty": {
+            "not": {
+              "const": "inherit"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "local"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "defaultInsertion": {
+                "const": "never"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$(?![\\s\\S])"
+    },
+    "plainText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "^[^<>`\\r\\n]+$(?![\\s\\S])"
+    },
+    "contractReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

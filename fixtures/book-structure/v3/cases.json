@@ -1,0 +1,46 @@
+{
+  "contract": "book-structure/v3",
+  "cases": [
+    {
+      "id": "first-level-recognized-note",
+      "valid": true,
+      "folder": "Research",
+      "localNote": "Research/Research.md",
+      "expectedBook": true
+    },
+    {
+      "id": "deep-override-not-book",
+      "valid": true,
+      "folder": "Research/Week 1",
+      "localNote": "Research/Week 1/Week 1.md",
+      "expectedBook": false
+    },
+    {
+      "id": "missing-local-not-book",
+      "valid": true,
+      "folder": "Research",
+      "localNote": null,
+      "expectedBook": false
+    },
+    {
+      "id": "canonical-staging",
+      "valid": true,
+      "source": "Research/Research.md",
+      "destination": "Research/index.md",
+      "preserveSource": true
+    },
+    {
+      "id": "occupied-route-aborts",
+      "valid": false,
+      "source": "Research/Research.md",
+      "occupied": ["Research/index.md"],
+      "expected": "no-partial-output"
+    },
+    {
+      "id": "ambiguous-link-aborts",
+      "valid": false,
+      "scenario": "ambiguous-link",
+      "expected": "report-without-source-write"
+    }
+  ]
+}

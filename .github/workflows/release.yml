@@ -47,11 +47,14 @@ jobs:
             exit 1
           fi
 
-      - name: Test catalog
+      - name: Install development dependencies
+        run: npm ci
+
+      - name: Validate contracts and providers
         run: npm test
 
       - name: Verify packed package
-        run: npm pack --dry-run
+        run: npm run pack:check
 
       - name: Publish to npm with trusted publishing
         shell: bash

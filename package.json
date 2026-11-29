@@ -1,6 +1,6 @@
 {
   "name": "@obsidian-material-plugins/plugin-contracts",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Versioned specifications and fixtures shared by Obsidian Material Plugins.",
   "type": "module",
   "license": "0BSD",
@@ -13,19 +13,24 @@
     "catalog.json",
     "contracts",
     "fixtures",
+    "providers",
+    "templates",
     "README.md",
     "ONBOARDING.md",
+    "SETTINGS-PRESENTATION.md",
     "LICENSE"
   ],
   "exports": {
     "./catalog.json": "./catalog.json",
     "./contracts/*": "./contracts/*",
     "./fixtures/*": "./fixtures/*",
+    "./providers/*": "./providers/*",
+    "./templates/*": "./templates/*",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node scripts/check-catalog.mjs && node scripts/check-v2-fixtures.mjs",
-    "pack:check": "npm pack --dry-run"
+    "test": "node scripts/check-catalog.mjs && node scripts/check-v2-fixtures.mjs && node --test scripts/ecosystem.test.mjs scripts/proposal-intake.test.mjs",
+    "pack:check": "node scripts/check-package.mjs"
   },
   "engines": {
     "node": ">=22",
@@ -33,5 +38,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
   }
 }

@@ -1,0 +1,83 @@
+{
+  "contract": "companion-integration/v1",
+  "cases": [
+    {
+      "id": "absent-companion",
+      "valid": true,
+      "scenario": "absent",
+      "expected": "missing-no-writer"
+    },
+    {
+      "id": "disabled-companion",
+      "valid": true,
+      "scenario": "disabled",
+      "expected": "disabled-no-writer"
+    },
+    {
+      "id": "api-version-one",
+      "valid": true,
+      "scenario": "compatible",
+      "expected": ["start-companion", "companion-active"]
+    },
+    {
+      "id": "incompatible-enabled-companion",
+      "valid": false,
+      "scenario": "version-mismatch",
+      "expected": "incompatible-no-writer"
+    },
+    {
+      "id": "wrong-identity",
+      "valid": false,
+      "scenario": "identity-mismatch",
+      "expected": "incompatible-no-writer"
+    },
+    {
+      "id": "failed-start-confirmed-stop",
+      "valid": false,
+      "scenario": "failed-start",
+      "expected": ["start-companion", "stop-companion", "unavailable-no-writer"]
+    },
+    {
+      "id": "unconfirmed-stop",
+      "valid": false,
+      "scenario": "failed-stop",
+      "expected": "conflict-no-second-writer"
+    },
+    {
+      "id": "two-providers",
+      "valid": false,
+      "scenario": "multiple-providers",
+      "expected": "explicit-selection-required"
+    },
+    {
+      "id": "coordinator-starts-last",
+      "valid": true,
+      "scenario": "companion-already-active",
+      "expected": "retain-active-owner"
+    },
+    {
+      "id": "stale-claim",
+      "valid": false,
+      "scenario": "stale-release",
+      "expected": "retain-current-owner"
+    },
+    {
+      "id": "standalone-companion",
+      "valid": true,
+      "scenario": "coordinator-absent",
+      "expected": "companion-active"
+    },
+    {
+      "id": "coordinator-disabled",
+      "valid": true,
+      "scenario": "coordinator-unloads",
+      "expected": "companion-remains-active"
+    },
+    {
+      "id": "companion-unloads",
+      "valid": true,
+      "scenario": "companion-unloads",
+      "expected": ["stop-and-drain", "release", "missing-no-writer"]
+    }
+  ]
+}
